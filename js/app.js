@@ -866,37 +866,58 @@ if (installAppButton) {
     showMessage('Meu Controle de Vendas foi instalado!');
   });
 }
-// Diagnóstico de instalação PWA
-(async function diagnosticoPWA() {
-  const resultado = {
-    manifesto: false,
-    serviceWorker: false,
-    controlaPagina: false,
-    instalado: false,
-    eventoInstalacao: false
-  };
+
+// Diagnóstico PWA visível na tela
+(async function () {
+  const painel = document.createElement('div');
+
+  painel.style.cssText = `
+    position:fixed;
+    bottom:15px;
+    left:10px;
+    right:10px;
+    z-index:99999;
+    background:#102b46;
+    color:white;
+    padding:16px;
+    border-radius:12px;
+    font-size:14px;
+    white-space:pre-wrap;
+  `;
+
+  painel.textContent = 'Verificando instalação...';
+  document.body.appendChild(painel);
+
+  const resultado = [];
 
   try {
-    const resposta = await fetch('./manifest.json');
-    resultado.manifesto = resposta.ok;
+    const manifesto = await fetch('./manifest.json');
+    resultado.push('Manifesto: ' + (manifesto.ok ? 'OK' : 'ERRO'));
 
-    if ('serviceWorker' in navigator) {
-      const registro = await navigator.serviceWorker.getRegistration();
-      resultado.serviceWorker = !!registro;
-      resultado.controlaPagina = !!navigator.serviceWorker.controller;
-    }
+    const registro = await navigator.serviceWorker.getRegistration();
+    resultado.push('Service Worker: ' + (registro ? 'OK' : 'NÃO ENCONTRADO'));
 
-    resultado.instalado =
-      window.matchMedia('(display-mode: standalone)').matches;
+    resultado.push(
+      'Controla a página: ' +
+      (navigator.serviceWorker.controller ? 'SIM' : 'NÃO')
+    );
 
-    window.addEventListener('beforeinstallprompt', () => {
-      resultado.eventoInstalacao = true;
-    });
-
-    console.table(resultado);
-    window.pwaDiagnostico = resultado;
+    resultado.push(
+      'Modo instalado: ' +
+      (window.matchMedia('(display-mode: standalone)').matches ? 'SIM' : 'NÃO')
+    );
 
   } catch (erro) {
-    console.error('Erro no diagnóstico PWA:', erro);
+    resultado.push('Erro: ' + erro.message);
   }
+
+  painel.textContent = 'DIAGNÓSTICO PWA\n\n' + resultado.join('\n');
+
+  window.addEventListener('beforeinstallprompt', () => {
+    painel.textContent += '\nEvento de instalação: RECEBIDO';
+  });
 })();
+
+
+
+
