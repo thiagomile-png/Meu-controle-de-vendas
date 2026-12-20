@@ -1,9 +1,5 @@
-
-    {
+{
   "id": "./",
-  "name": "Meu Controle de Vendas",
-  "short_name": "Meu Negócio",
-  "description": "Controle suas vendas, clientes e contas a receber.",
   "name": "Meu Controle de Vendas",
   "short_name": "Meu Negócio",
   "description": "Controle suas vendas, clientes e contas a receber.",
@@ -25,6 +21,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
