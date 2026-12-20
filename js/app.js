@@ -209,7 +209,7 @@ form.addEventListener('submit', async event => {
   } catch (error) {
     console.error(error);
     showMessage('Não foi possível salvar. Verifique o espaço disponível no aparelho.');
-  }
+  });
 });
 
 document.getElementById('new-customer-button').addEventListener('click', () => openForm());
@@ -227,8 +227,86 @@ searchInput.addEventListener('input', renderCustomers);
 document.querySelectorAll('[data-message]').forEach(button => {
   button.addEventListener('click', () => showMessage(button.dataset.message));
 });
+
+
+
 document.getElementById('menu-button').addEventListener('click', () => {
-  showMessage('Menu completo será implementado nas próximas etapas.');
+  let menu = document.getElementById('main-dropdown-menu');
+
+  if (menu) {
+    menu.remove();
+    return;
+  }
+
+  menu = document.createElement('div');
+  menu.id = 'main-dropdown-menu';
+
+  menu.innerHTML = `
+    <style>
+      #main-dropdown-menu {
+        position: absolute;
+        top: 65px;
+        right: 12px;
+        z-index: 9999;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px #0003;
+        min-width: 210px;
+        padding: 8px;
+      }
+      #main-dropdown-menu button {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        border: 0;
+        background: white;
+        text-align: left;
+        font-size: 15px;
+        color: #203247;
+      }
+      #main-dropdown-menu button:active {
+        background: #eef3f8;
+      }
+    </style>
+
+    <button data-target="top">🏠 Início</button>
+    <button data-target="customers-section">👥 Clientes</button>
+    <button data-target="products-section">🧁 Produtos</button>
+    <button data-target="sales-section">＋ Vendas</button>
+    <button data-target="finance-section">💵 Recebimentos</button>
+    <button data-target="reports-section">📊 Relatórios</button>
+    <button data-target="customer-finance-section">📒 Contas dos clientes</button>
+    <button data-target="backup-section">🔐 Backup</button>
+  `;
+
+  document.body.appendChild(menu);
+
+  menu.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', () => {
+      const target = button.dataset.target;
+
+      if (target === 'top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.getElementById(target)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+
+      menu.remove();
+    });
+  });
+
+  setTimeout(() => {
+    document.addEventListener('click', function closeMenu(event) {
+      if (!menu.contains(event.target) &&
+          event.target.id !== 'menu-button') {
+        menu.remove();
+        document.removeEventListener('click', closeMenu);
+      }
+    });
+  }, 0);
 });
 
 async function startApp() {
@@ -866,70 +944,3 @@ if (installAppButton) {
     showMessage('Meu Controle de Vendas foi instalado!');
   });
 }
-
-// Diagnóstico PWA atualizado
-(function () {
-  const painel = document.createElement('div');
-
-  painel.style.cssText = `
-    position:fixed;
-    bottom:15px;
-    left:10px;
-    right:10px;
-    z-index:99999;
-    background:#102b46;
-    color:white;
-    padding:16px;
-    border-radius:12px;
-    font-size:14px;
-    white-space:pre-wrap;
-  `;
-
-  painel.textContent = 'DIAGNÓSTICO PWA\nVerificando...';
-  document.body.appendChild(painel);
-
-  let eventoRecebido = false;
-
-  window.addEventListener('beforeinstallprompt', () => {
-    eventoRecebido = true;
-    painel.textContent +=
-      '\nEvento de instalação: RECEBIDO!';
-  });
-
-  async function verificar() {
-    const linhas = ['DIAGNÓSTICO PWA'];
-
-    try {
-      const resposta = await fetch('./manifest.json');
-      linhas.push('Manifesto: ' + (resposta.ok ? 'OK' : 'ERRO'));
-
-      const registro =
-        await navigator.serviceWorker.getRegistration();
-
-      linhas.push('Service Worker: ' + (registro ? 'OK' : 'NÃO'));
-
-      linhas.push(
-        'Controla a página: ' +
-        (navigator.serviceWorker.controller ? 'SIM' : 'NÃO')
-      );
-
-      linhas.push(
-        'Modo instalado: ' +
-        (window.matchMedia('(display-mode: standalone)').matches
-          ? 'SIM' : 'NÃO')
-      );
-
-      linhas.push(
-        'Evento de instalação: ' +
-        (eventoRecebido ? 'RECEBIDO' : 'AGUARDANDO')
-      );
-
-    } catch (erro) {
-      linhas.push('Erro: ' + erro.message);
-    }
-
-    painel.textContent = linhas.join('\n');
-  }
-
-  verificar();
-})();
