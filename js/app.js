@@ -932,15 +932,4 @@ if (installAppButton) {
       showMessage('O Chrome ainda não liberou a instalação automática. Verifique os requisitos do aplicativo e tente novamente.');
       return;
     }
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
-    if (choice && choice.outcome === 'accepted') showMessage('Instalação iniciada!');
-    deferredInstallPrompt = null;
-  });
-
-  window.addEventListener('appinstalled', () => {
-    installAppButton.hidden = true;
-    deferredInstallPrompt = null;
-    showMessage('Meu Controle de Vendas foi instalado!');
-  });
-}
+    
