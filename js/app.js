@@ -30,9 +30,12 @@ const searchInput = document.getElementById('customer-search');
 
 function showMessage(message) {
   if (!toast) return;
+
   toast.textContent = message;
   toast.classList.add('show');
+
   clearTimeout(toastTimer);
+
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
   }, 2800);
@@ -44,8 +47,11 @@ function showMessage(message) {
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
+
     if (!('indexedDB' in window)) {
-      reject(new Error('Este navegador não oferece armazenamento local compatível.'));
+      reject(new Error(
+        'Este navegador não oferece armazenamento local compatível.'
+      ));
       return;
     }
 
@@ -58,36 +64,72 @@ function openDatabase() {
         const store = database.createObjectStore(STORE, {
           keyPath: 'id'
         });
-        store.createIndex('name', 'name', { unique: false });
+
+        store.createIndex('name', 'name', {
+          unique: false
+        });
       }
 
       if (!database.objectStoreNames.contains(PRODUCT_STORE)) {
         const products = database.createObjectStore(PRODUCT_STORE, {
           keyPath: 'id'
         });
-        products.createIndex('name', 'name', { unique: false });
+
+        products.createIndex('name', 'name', {
+          unique: false
+        });
       }
 
       if (!database.objectStoreNames.contains(SALE_STORE)) {
         const sales = database.createObjectStore(SALE_STORE, {
           keyPath: 'id'
         });
-        sales.createIndex('customerId', 'customerId', { unique: false });
-        sales.createIndex('saleDate', 'saleDate', { unique: false });
+
+        sales.createIndex('customerId', 'customerId', {
+          unique: false
+        });
+
+        sales.createIndex('saleDate', 'saleDate', {
+          unique: false
+        });
       }
 
       if (!database.objectStoreNames.contains(PAYMENT_STORE)) {
         const payments = database.createObjectStore(PAYMENT_STORE, {
           keyPath: 'id'
         });
-        payments.createIndex('saleId', 'saleId', { unique: false });
-        payments.createIndex('paymentDate', 'paymentDate', { unique: false });
-        payments.createIndex('customerId', 'customerId', { unique: false });
+
+        payments.createIndex('saleId', 'saleId', {
+          unique: false
+        });
+
+        payments.createIndex('paymentDate', 'paymentDate', {
+          unique: false
+        });
+
+        payments.createIndex('customerId', 'customerId', {
+          unique: false
+        });
       }
     };
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+
+      database.onversionchange = () => {
+        database.close();
+      };
+
+      resolve(database);
+    };
+
+    request.onerror = () => {
+      reject(request.error || new Error('Erro ao abrir o banco de dados.'));
+    };
+
+    request.onblocked = () => {
+      console.warn('A abertura do banco de dados está bloqueada.');
+    };
   });
 }
 
@@ -96,9 +138,11 @@ function openDatabase() {
 // ==========================================
 
 function initials(name) {
-  return name.trim().split(/\s+/)
+  return String(name || '')
+    .trim()
+    .split(/\s+/)
     .slice(0, 2)
-    .map(part => part[0])
+    .map(part => part[0] || '')
     .join('')
     .toUpperCase();
 }
@@ -114,7 +158,7 @@ function escapeHTML(value) {
 }
 
 function formatMoney(value) {
-  return Number(value).toLocaleString('pt-BR', {
+  return Number(value || 0).toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL'
   });
@@ -124,8 +168,8 @@ function moneyCents(value) {
   return Math.round(Number(value || 0) * 100);
 }
 
-// Normaliza nomes para impedir cadastros duplicados.
-// Exemplo: "João Silva" e " JOÃO  SILVA " são considerados iguais.
+// Normaliza nomes para impedir duplicidade.
+// Ignora acentos, maiúsculas e espaços extras.
 
 function normalizeCustomerName(name) {
   return String(name || '')
@@ -140,6 +184,7 @@ function localDateKey(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
+
   return `${y}-${m}-${d}`;
 }
 
@@ -266,13 +311,13 @@ function closeForm() {
 // ==========================================
 
 async function renderCustomers() {
-  if (!db) return;
+  if (!db || !list) return;
 
   const customers = await getAllCustomers();
 
-  const query = searchInput.value
+  const query = searchInput?.value
     .trim()
-    .toLocaleLowerCase('pt-BR');
+    .toLocaleLowerCase('pt-BR') || '';
 
   const filtered = customers.filter(customer =>
     customer.name.toLocaleLowerCase('pt-BR').includes(query)
@@ -367,9 +412,10 @@ async function renderCustomers() {
       try {
         await deleteCustomer(customer.id);
         await renderCustomers();
+
         showMessage('Cliente excluído.');
       } catch (error) {
-        console.error(error);
+        console.error('Erro ao excluir cliente:', error);
         showMessage('Não foi possível excluir o cliente.');
       }
     });
@@ -392,6 +438,8 @@ form?.addEventListener('submit', async event => {
     return;
   }
 
+  const wasEditing = Boolean(editingCustomerId);
+
   try {
     const customers = await getAllCustomers();
 
@@ -411,6 +459,11 @@ form?.addEventListener('submit', async event => {
     const existing = editingCustomerId
       ? customers.find(item => item.id === editingCustomerId)
       : null;
+
+    if (wasEditing && !existing) {
+      showMessage('Não foi possível localizar este cliente.');
+      return;
+    }
 
     const customer = {
       id: editingCustomerId ||
@@ -436,16 +489,16 @@ form?.addEventListener('submit', async event => {
     await renderCustomers();
 
     showMessage(
-      editingCustomerId
+      wasEditing
         ? 'Cadastro atualizado com sucesso!'
         : 'Cliente cadastrado com sucesso!'
     );
 
   } catch (error) {
-    console.error(error);
+    console.error('Erro ao salvar cliente:', error);
 
     showMessage(
-      'Não foi possível salvar. Verifique o espaço disponível no aparelho.'
+      'Não foi possível salvar o cliente. Tente novamente.'
     );
   }
 });
@@ -486,7 +539,6 @@ document.querySelectorAll('[data-message]').forEach(button => {
   });
 });
 
-// FIM DA PARTE 1 DE 4
 
 // ==========================================
 // MEU CONTROLE DE VENDAS
@@ -2781,5 +2833,4 @@ const finalAppReadyPoll = setInterval(() => {
   });
 
 }, 100);
-
 
