@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b46">
+  <meta name="description" content="Controle suas vendas, clientes e contas a receber.">
+  <title>Meu Controle de Vendas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">PAINEL DO NEGÓCIO</p>
+      <h1>Meu Negócio <span aria-hidden="true">🍰</span></h1>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="install-button" id="install-app-button">⇩ Instalar</button>
+      <button class="icon-button" id="menu-button" aria-label="Abrir menu">☰</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-card">
+      <div class="hero-top">
+        <span>Total a receber</span>
+        <span class="status-dot">● Controle ativo</span>
+      </div>
+      <strong class="main-value" id="total-pendente">R$ 0,00</strong>
+      <p>Valores pendentes dos seus clientes</p>
+      <div class="hero-footer">
+        <span>Próximo recebimento</span>
+        <strong>Todo dia 5</strong>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Resumo">
+      <article class="stat-card">
+        <span class="stat-icon">🛍️</span>
+        <span class="stat-label">Vendas no mês</span>
+        <strong id="vendas-mes">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">👥</span>
+        <span class="stat-label">Clientes</span>
+        <strong id="total-clientes">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">💵</span>
+        <span class="stat-label">Recebido no mês</span>
+        <strong id="total-recebido">R$ 0,00</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">📅</span>
+        <span class="stat-label">Dia de pagamento</span>
+        <strong>05</strong>
+      </article>
+    </section>
+
+    <section class="quick-actions">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ATALHOS</p>
+          <h2>O que deseja fazer?</h2>
+        </div>
+      </div>
+      <button class="primary-action" id="go-customers">
+        <span class="action-symbol">＋</span>
+        <span><strong>Cadastrar cliente</strong><small>Adicionar alguém que compra com você</small></span>
+        <span class="chevron">›</span>
+      </button>
+      <div class="action-grid">
+        <button class="secondary-action" id="shortcut-customers">
+          <span>👥</span><strong>Clientes</strong>
+        </button>
+        <button class="secondary-action" id="shortcut-sales">
+          <span>＋</span><strong>Registrar venda</strong>
+        </button>
+        <button class="secondary-action" id="shortcut-products">
+          <span>🧁</span><strong>Produtos</strong>
+        </button>
+        <button class="secondary-action" id="shortcut-finance">
+          <span>💵</span><strong>Recebimentos</strong>
+        </button>
+        <button class="secondary-action" id="shortcut-reports">
+          <span>📊</span><strong>Relatórios</strong>
+        </button>
+        <button class="secondary-action" id="shortcut-customer-finance">
+          <span>📒</span><strong>Contas dos clientes</strong>
+        </button>
+        <button class="secondary-action" id="shortcut-backup">
+          <span>🔐</span><strong>Backup</strong>
+        </button>
+      </div>
+    </section>
+
+    <section class="customers-section" id="customers-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SEUS CONTATOS</p>
+          <h2>Clientes cadastrados</h2>
+        </div>
+        <button class="small-button" id="new-customer-button">＋ Novo</button>
+      </div>
+
+      <form class="customer-form" id="customer-form" hidden>
+        <div class="form-heading">
+          <div>
+            <p class="eyebrow">CADASTRO</p>
+            <h3 id="form-title">Novo cliente</h3>
+          </div>
+          <button type="button" class="close-button" id="cancel-customer" aria-label="Fechar">×</button>
+        </div>
+        <label for="customer-name">Nome do cliente *</label>
+        <input id="customer-name" name="name" type="text" maxlength="80" placeholder="Ex.: João Silva" required>
+        <label for="customer-phone">Telefone (opcional)</label>
+        <input id="customer-phone" name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="(67) 99999-9999">
+        <div class="due-info"><span>📅 Dia de pagamento</span><strong>Todo dia 5</strong></div>
+        <div class="form-actions">
+          <button type="button" class="cancel-button" id="cancel-customer-secondary">Cancelar</button>
+          <button type="submit" class="save-button" id="save-customer">Salvar cliente</button>
+        </div>
+        <p class="form-note">Os dados ficam salvos neste aparelho. A sincronização na nuvem será adicionada depois.</p>
+      </form>
+
+      <div class="customer-tools">
+        <input id="customer-search" type="search" placeholder="Buscar cliente pelo nome..." aria-label="Buscar cliente">
+        <span id="customer-count" class="customer-count">0 clientes</span>
+      </div>
+      <div id="customer-list" class="customer-list">
+        <div class="empty-state">
+          <span class="empty-icon">👥</span>
+          <strong>Nenhum cliente cadastrado</strong>
+          <p>Toque em “Novo” para adicionar seu primeiro cliente.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="customers-section" id="products-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">SEU CARDÁPIO</p><h2>Produtos cadastrados</h2></div>
+        <button class="small-button" id="new-product-button">＋ Novo</button>
+      </div>
+      <form class="customer-form" id="product-form" hidden>
+        <div class="form-heading"><div><p class="eyebrow">CADASTRO</p><h3 id="product-form-title">Novo produto</h3></div>
+          <button type="button" class="close-button" id="cancel-product" aria-label="Fechar">×</button></div>
+        <label for="product-name">Nome do produto *</label>
+        <input id="product-name" type="text" maxlength="80" placeholder="Ex.: Bolo de pote" required>
+        <label for="product-category">Categoria</label>
+        <select id="product-category"><option value="Bolo de pote">Bolo de pote</option><option value="Doce">Doce</option><option value="Outros">Outros</option></select>
+        <label for="product-price">Preço de venda (R$) *</label>
+        <input id="product-price" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="8,00" required>
+        <div class="form-actions"><button type="button" class="cancel-button" id="cancel-product-secondary">Cancelar</button><button type="submit" class="save-button" id="save-product">Salvar produto</button></div>
+        <p class="form-note">Exemplo: bolo de pote por R$ 8,00 e brigadeiro por R$ 3,00. Os preços ficam salvos neste aparelho.</p>
+      </form>
+      <div class="customer-tools"><input id="product-search" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"><span id="product-count" class="customer-count">0 produtos</span></div>
+      <div id="product-list" class="customer-list"><div class="empty-state"><span class="empty-icon">🧁</span><strong>Nenhum produto cadastrado</strong><p>Cadastre seus bolos de pote, brigadeiros e outros produtos.</p></div></div>
+    </section>
+
+    <section class="customers-section" id="sales-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">NOVA MOVIMENTAÇÃO</p><h2>Registrar venda fiada</h2></div>
+        <button class="small-button" id="new-sale-button">＋ Nova venda</button>
+      </div>
+      <form class="customer-form" id="sale-form" hidden>
+        <div class="form-heading"><div><p class="eyebrow">VENDA</p><h3>Dados da venda</h3></div>
+          <button type="button" class="close-button" id="cancel-sale" aria-label="Fechar">×</button></div>
+        <label for="sale-customer">Cliente *</label>
+        <select id="sale-customer" required><option value="">Selecione o cliente</option></select>
+        <label>Produtos e quantidades *</label>
+        <div id="sale-items" class="sale-items"><p class="form-note">Carregando produtos...</p></div>
+        <div class="sale-total-line"><span>Total da venda</span><strong id="sale-total">R$ 0,00</strong></div>
+        <div class="due-info"><span>📅 Pagamento previsto</span><strong>Próximo dia 5</strong></div>
+        <div class="form-actions"><button type="button" class="cancel-button" id="cancel-sale-secondary">Cancelar</button><button type="submit" class="save-button">Salvar venda fiada</button></div>
+        <p class="form-note">A venda ficará em aberto até você registrar o pagamento. Os dados são salvos neste aparelho, inclusive sem internet.</p>
+      </form>
+      <div id="sale-list" class="customer-list"><div class="empty-state"><span class="empty-icon">🧾</span><strong>Nenhuma venda registrada</strong><p>Registre uma venda para acompanhar o valor a receber.</p></div></div>
+    </section>
+
+    <section class="customers-section" id="finance-section">
+      <div class="section-heading"><div><p class="eyebrow">CONTROLE FINANCEIRO</p><h2>Registrar recebimento</h2></div></div>
+      <form class="customer-form" id="payment-form" hidden>
+        <div class="form-heading"><div><p class="eyebrow">PAGAMENTO</p><h3>Receber do cliente</h3></div>
+          <button type="button" class="close-button" id="cancel-payment" aria-label="Fechar">×</button></div>
+        <p class="form-note" id="payment-sale-info">Selecione uma venda.</p>
+        <input type="hidden" id="payment-sale-id">
+        <label for="payment-amount">Valor recebido (R$) *</label>
+        <input id="payment-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required>
+        <label for="payment-date">Data do recebimento *</label>
+        <input id="payment-date" type="date" required>
+        <div class="form-actions"><button type="button" class="cancel-button" id="cancel-payment-secondary">Cancelar</button><button type="submit" class="save-button">Confirmar recebimento</button></div>
+        <p class="form-note">Você pode registrar pagamento parcial. O saldo restante continuará em aberto até ser quitado.</p>
+      </form>
+      <h3 class="subsection-title">Histórico de pagamentos</h3>
+      <div id="payment-history" class="customer-list"><div class="empty-state"><span class="empty-icon">💵</span><strong>Nenhum pagamento registrado</strong><p>Os recebimentos aparecerão aqui.</p></div></div>
+    </section>
+
+    <section class="customers-section" id="reports-section">
+      <div class="section-heading"><div><p class="eyebrow">VISÃO DO NEGÓCIO</p><h2>Relatórios financeiros</h2></div></div>
+      <label class="backup-label" for="report-month">Mês do relatório</label>
+      <input class="report-month" id="report-month" type="month">
+      <div class="report-grid">
+        <article class="report-card"><small>Total vendido</small><strong id="report-sales-total">R$ 0,00</strong></article>
+        <article class="report-card"><small>Recebido no mês</small><strong id="report-received-total">R$ 0,00</strong></article>
+        <article class="report-card"><small>Em aberto no mês</small><strong id="report-month-pending">R$ 0,00</strong></article>
+        <article class="report-card"><small>Total em aberto</small><strong id="report-all-pending">R$ 0,00</strong></article>
+      </div>
+      <p class="form-note" id="report-summary">Resumo do período selecionado.</p>
+    </section>
+
+    <section class="customers-section" id="customer-finance-section">
+      <div class="section-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Contas dos clientes</h2></div></div>
+      <div class="report-grid customer-finance-summary">
+        <article class="report-card"><small>Para o próximo dia 5</small><strong id="due-next-total">R$ 0,00</strong></article>
+        <article class="report-card"><small>Clientes com saldo</small><strong id="customers-with-debt">0</strong></article>
+        <article class="report-card"><small>Em atraso</small><strong id="overdue-total">R$ 0,00</strong></article>
+      </div>
+      <h3 class="subsection-title">Próximo recebimento — dia 5</h3>
+      <div id="next-due-list" class="customer-list"><div class="empty-state"><strong>Nenhum valor previsto</strong><p>As vendas pendentes aparecerão aqui.</p></div></div>
+      <h3 class="subsection-title">Resumo por cliente</h3>
+      <div id="customer-finance-list" class="customer-list"><div class="empty-state"><strong>Nenhuma dívida em aberto</strong></div></div>
+      <div id="customer-finance-detail" class="customer-finance-detail" hidden></div>
+    </section>
+
+    <section class="customers-section" id="backup-section">
+      <div class="section-heading"><div><p class="eyebrow">SEGURANÇA DOS DADOS</p><h2>Backup e restauração</h2></div></div>
+      <p class="backup-description">Salve uma cópia dos seus clientes, produtos, vendas e pagamentos. Guarde o arquivo em um local seguro.</p>
+      <button type="button" class="save-button backup-button" id="export-backup">⬇ Fazer backup agora</button>
+      <a id="download-backup-file" class="backup-download-link" href="#" hidden>⬇ Toque aqui para baixar seu arquivo de backup</a>
+      <div class="backup-restore">
+        <label class="backup-label" for="import-backup-file">Restaurar um arquivo de backup</label>
+        <input id="import-backup-file" type="file" accept=".json,application/json">
+        <button type="button" class="cancel-button backup-button" id="import-backup">Restaurar backup</button>
+      </div>
+      <p class="form-note">A restauração substitui os dados atuais pelos dados do arquivo escolhido. Faça um backup atual antes de restaurar. O arquivo será validado antes de qualquer alteração.</p>
+    </section>
+
+    <section class="recent-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ACOMPANHAMENTO</p>
+          <h2>Movimentações recentes</h2>
+        </div>
+      </div>
+      <div class="empty-state">
+        <span class="empty-icon">🧾</span>
+        <strong>Nenhuma movimentação ainda</strong>
+        <p>Quando você registrar vendas ou pagamentos, eles aparecerão aqui.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <a class="active" href="index.html"><span>⌂</span>Início</a>
+    <button id="nav-customers"><span>♙</span>Clientes</button>
+    <button id="nav-sales"><span>＋</span>Vendas</button>
+    <button id="nav-finance"><span>▤</span>Financeiro</button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
