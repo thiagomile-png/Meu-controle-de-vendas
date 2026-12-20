@@ -867,8 +867,8 @@ if (installAppButton) {
   });
 }
 
-// Diagnóstico PWA visível na tela
-(async function () {
+// Diagnóstico PWA atualizado
+(function () {
   const painel = document.createElement('div');
 
   painel.style.cssText = `
@@ -885,39 +885,51 @@ if (installAppButton) {
     white-space:pre-wrap;
   `;
 
-  painel.textContent = 'Verificando instalação...';
+  painel.textContent = 'DIAGNÓSTICO PWA\nVerificando...';
   document.body.appendChild(painel);
 
-  const resultado = [];
-
-  try {
-    const manifesto = await fetch('./manifest.json');
-    resultado.push('Manifesto: ' + (manifesto.ok ? 'OK' : 'ERRO'));
-
-    const registro = await navigator.serviceWorker.getRegistration();
-    resultado.push('Service Worker: ' + (registro ? 'OK' : 'NÃO ENCONTRADO'));
-
-    resultado.push(
-      'Controla a página: ' +
-      (navigator.serviceWorker.controller ? 'SIM' : 'NÃO')
-    );
-
-    resultado.push(
-      'Modo instalado: ' +
-      (window.matchMedia('(display-mode: standalone)').matches ? 'SIM' : 'NÃO')
-    );
-
-  } catch (erro) {
-    resultado.push('Erro: ' + erro.message);
-  }
-
-  painel.textContent = 'DIAGNÓSTICO PWA\n\n' + resultado.join('\n');
+  let eventoRecebido = false;
 
   window.addEventListener('beforeinstallprompt', () => {
-    painel.textContent += '\nEvento de instalação: RECEBIDO';
+    eventoRecebido = true;
+    painel.textContent +=
+      '\nEvento de instalação: RECEBIDO!';
   });
+
+  async function verificar() {
+    const linhas = ['DIAGNÓSTICO PWA'];
+
+    try {
+      const resposta = await fetch('./manifest.json');
+      linhas.push('Manifesto: ' + (resposta.ok ? 'OK' : 'ERRO'));
+
+      const registro =
+        await navigator.serviceWorker.getRegistration();
+
+      linhas.push('Service Worker: ' + (registro ? 'OK' : 'NÃO'));
+
+      linhas.push(
+        'Controla a página: ' +
+        (navigator.serviceWorker.controller ? 'SIM' : 'NÃO')
+      );
+
+      linhas.push(
+        'Modo instalado: ' +
+        (window.matchMedia('(display-mode: standalone)').matches
+          ? 'SIM' : 'NÃO')
+      );
+
+      linhas.push(
+        'Evento de instalação: ' +
+        (eventoRecebido ? 'RECEBIDO' : 'AGUARDANDO')
+      );
+
+    } catch (erro) {
+      linhas.push('Erro: ' + erro.message);
+    }
+
+    painel.textContent = linhas.join('\n');
+  }
+
+  verificar();
 })();
-
-
-
-
