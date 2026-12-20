@@ -11,6 +11,167 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+  <!-- Apresentação inicial: exibida nas três primeiras aberturas -->
+  <section id="intro-screen" class="intro-screen" role="dialog" aria-modal="true" aria-labelledby="intro-title" hidden>
+    <div class="intro-content">
+      <div class="intro-logo" aria-hidden="true">🛍️</div>
+      <p class="intro-eyebrow">SEJA BEM-VINDO</p>
+      <h2 id="intro-title">Meu Negócio</h2>
+      <p class="intro-lead">Organize suas vendas em um só lugar!</p>
+      <p class="intro-description">Controle seus clientes, produtos, vendas fiadas e pagamentos de forma simples, até mesmo sem internet.</p>
+
+      <div class="intro-features">
+        <div><span aria-hidden="true">👥</span><strong>Cadastre seus clientes</strong></div>
+        <div><span aria-hidden="true">🧁</span><strong>Organize produtos e vendas</strong></div>
+        <div><span aria-hidden="true">💵</span><strong>Acompanhe pagamentos e contas</strong></div>
+        <div><span aria-hidden="true">🔐</span><strong>Faça backups dos seus dados</strong></div>
+      </div>
+
+      <p class="intro-note">Seus dados ficam salvos neste aparelho. Faça backups regularmente para manter uma cópia segura.</p>
+      <button type="button" id="intro-start-button" class="intro-start-button">Começar a usar</button>
+      <p class="intro-counter" id="intro-counter" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <style>
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 22px 16px;
+      background: linear-gradient(160deg, #102b46 0%, #1769aa 100%);
+      color: #203247;
+    }
+    .intro-screen[hidden] { display: none; }
+    .intro-content {
+      width: 100%;
+      max-width: 440px;
+      box-sizing: border-box;
+      padding: 28px 22px 22px;
+      border-radius: 24px;
+      background: #fff;
+      text-align: center;
+      box-shadow: 0 18px 55px rgba(0,0,0,.22);
+    }
+    .intro-logo {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: #eaf3fb;
+      font-size: 38px;
+    }
+    .intro-eyebrow {
+      margin: 0 0 7px;
+      color: #1769aa;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+    }
+    .intro-content h2 {
+      margin: 0;
+      color: #102b46;
+      font-size: 29px;
+      line-height: 1.15;
+    }
+    .intro-lead {
+      margin: 12px 0 7px;
+      color: #1769aa;
+      font-size: 18px;
+      font-weight: 750;
+    }
+    .intro-description {
+      margin: 0 auto 19px;
+      max-width: 340px;
+      color: #68798b;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .intro-features {
+      display: grid;
+      gap: 10px;
+      margin: 0 0 17px;
+      text-align: left;
+    }
+    .intro-features div {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border: 1px solid #e2e9f0;
+      border-radius: 13px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+    .intro-features span { font-size: 20px; }
+    .intro-features strong { color: #203247; }
+    .intro-note {
+      margin: 0 0 17px;
+      color: #68798b;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .intro-start-button {
+      width: 100%;
+      min-height: 50px;
+      border: 0;
+      border-radius: 14px;
+      background: #1769aa;
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .intro-start-button:active { transform: scale(.99); }
+    .intro-counter {
+      margin: 11px 0 0;
+      color: #8795a4;
+      font-size: 11px;
+    }
+    body.intro-is-open { overflow: hidden; }
+  </style>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'meu-negocio-intro-open-count-v1';
+      const screen = document.getElementById('intro-screen');
+      const startButton = document.getElementById('intro-start-button');
+      const counter = document.getElementById('intro-counter');
+
+      let openCount = 0;
+      try {
+        openCount = Number(localStorage.getItem(STORAGE_KEY) || 0);
+      } catch (error) {
+        openCount = 0;
+      }
+
+      if (openCount < 3) {
+        openCount += 1;
+        try {
+          localStorage.setItem(STORAGE_KEY, String(openCount));
+        } catch (error) {
+          // Se o armazenamento estiver indisponível, a apresentação ainda pode ser fechada.
+        }
+        screen.hidden = false;
+        document.body.classList.add('intro-is-open');
+        counter.textContent = 'Apresentação inicial · ' + openCount + ' de 3';
+      }
+
+      startButton.addEventListener('click', function () {
+        screen.hidden = true;
+        document.body.classList.remove('intro-is-open');
+      });
+    })();
+  </script>
+
   <header class="topbar">
     <div>
       <p class="eyebrow">PAINEL DO NEGÓCIO</p>
