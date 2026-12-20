@@ -1,4 +1,9 @@
 {
+    {
+  "id": "./",
+  "name": "Meu Controle de Vendas",
+  "short_name": "Meu Negócio",
+  "description": "Controle suas vendas, clientes e contas a receber.",
   "name": "Meu Controle de Vendas",
   "short_name": "Meu Negócio",
   "description": "Controle suas vendas, clientes e contas a receber.",
