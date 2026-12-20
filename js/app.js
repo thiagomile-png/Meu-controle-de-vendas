@@ -866,4 +866,37 @@ if (installAppButton) {
     showMessage('Meu Controle de Vendas foi instalado!');
   });
 }
+// Diagnóstico de instalação PWA
+(async function diagnosticoPWA() {
+  const resultado = {
+    manifesto: false,
+    serviceWorker: false,
+    controlaPagina: false,
+    instalado: false,
+    eventoInstalacao: false
+  };
 
+  try {
+    const resposta = await fetch('./manifest.json');
+    resultado.manifesto = resposta.ok;
+
+    if ('serviceWorker' in navigator) {
+      const registro = await navigator.serviceWorker.getRegistration();
+      resultado.serviceWorker = !!registro;
+      resultado.controlaPagina = !!navigator.serviceWorker.controller;
+    }
+
+    resultado.instalado =
+      window.matchMedia('(display-mode: standalone)').matches;
+
+    window.addEventListener('beforeinstallprompt', () => {
+      resultado.eventoInstalacao = true;
+    });
+
+    console.table(resultado);
+    window.pwaDiagnostico = resultado;
+
+  } catch (erro) {
+    console.error('Erro no diagnóstico PWA:', erro);
+  }
+})();
